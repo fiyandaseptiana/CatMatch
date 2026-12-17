@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Rekomendasi Ras Kucing</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      min-height: 100vh;
+    }
+    header {
+      background: #2d6a4f;
+      color: white;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { font-size: 1.4rem; }
+    header span { font-size: 2rem; }
+
+    .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #1b4332; }
+
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.4rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .btn-primary { background: #2d6a4f; color: white; }
+    .btn-primary:hover { background: #1b4332; }
+    .btn-secondary { background: #e9ecef; color: #333; }
+    .btn-secondary:hover { background: #dee2e6; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .stat-box {
+      background: #f0faf4;
+      border: 1px solid #b7e4c7;
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-box .val { font-size: 2rem; font-weight: 700; color: #1b4332; }
+    .stat-box .lbl { font-size: 0.8rem; color: #6c757d; margin-top: 0.2rem; }
+
+    .log-box {
+      background: #1a1a2e;
+      color: #a8ff78;
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      padding: 1rem;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-top: 1rem;
+      white-space: pre-wrap;
+    }
+
+    .breed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .breed-card {
+      border: 1px solid #dee2e6;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .breed-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+    .breed-card img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      background: #eee;
+    }
+    .breed-card .info { padding: 0.75rem; }
+    .breed-card .info h3 { font-size: 0.95rem; margin-bottom: 0.3rem; }
+    .breed-card .info p { font-size: 0.78rem; color: #6c757d; }
+    .tag {
+      display: inline-block;
+      background: #d8f3dc;
+      color: #1b4332;
+      border-radius: 20px;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.72rem;
+      margin-top: 0.3rem;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .search-row input {
+      padding: 0.5rem 0.85rem;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #adb5bd;
+      margin-right: 6px;
+    }
+    .status-dot.ok { background: #40c057; }
+    .status-dot.err { background: #fa5252; }
+
+    .pagination {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-top: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .pagination button {
+      padding: 0.4rem 0.9rem;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .pagination button.active { background: #2d6a4f; color: white; border-color: #2d6a4f; }
+    .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #noData {
+      text-align: center;
+      color: #6c757d;
+      padding: 2rem;
+      display: none;
+    }
+    .loader {
+      text-align: center;
+      color: #6c757d;
+      padding: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span>🐱</span>
+  <div>
+    <h1>Sistem Rekomendasi Ras Kucing</h1>
+    <small>Dataset &amp; API Management</small>
+  </div>
+  <a href="/recommend.html" style="margin-left:auto;background:rgba(255,255,255,.15);color:white;text-decoration:none;padding:0.5rem 1.2rem;border-radius:8px;font-size:0.9rem;font-weight:600;border:1px solid rgba(255,255,255,.3)">
+    🔍 Cari Rekomendasi
+  </a>
+</header>
+
+<!-- CTA Rekomendasi -->
+<div style="background:linear-gradient(135deg,#1b4332,#2d6a4f);color:white;text-align:center;padding:1.8rem 1.5rem">
+  <p style="font-size:1.05rem;margin-bottom:0.75rem;opacity:.9">🐱 Ingin tahu ras kucing yang paling cocok untuk Anda?</p>
+  <a href="/recommend.html" style="display:inline-block;background:white;color:#1b4332;padding:0.65rem 1.8rem;border-radius:8px;font-weight:700;text-decoration:none;font-size:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.15)">
+    ✨ Mulai Rekomendasi Sekarang →
+  </a>
+</div>
+
+<div class="container">
+
+  <!-- Status -->
+  <div class="card">
+    <h2>Status Server</h2>
+    <p><span class="status-dot" id="statusDot"></span><span id="statusText">Memeriksa...</span></p>
+  </div>
+
+  <!-- Sync -->
+  <div class="card">
+    <h2>🔄 Sinkronisasi Data Breed</h2>
+    <p style="margin-bottom:1rem; color:#555; font-size:0.9rem;">
+      Ambil seluruh data breed dari The Cat API dan simpan ke database lokal.
+    </p>
+    <button class="btn btn-primary" id="syncBtn" onclick="runSync()">Mulai Sync</button>
+    <button class="btn btn-secondary" style="margin-left:0.5rem" onclick="loadReport()">Lihat Quality Report</button>
+    <div id="syncStats" class="stats-grid" style="display:none"></div>
+    <div class="log-box" id="syncLog" style="display:none"></div>
+  </div>
+
+  <!-- Breed List -->
+  <div class="card">
+    <h2>🐾 Daftar Breed</h2>
+    <div class="search-row">
+      <input type="text" id="searchName" placeholder="Cari nama breed..." oninput="debounceSearch()" />
+      <input type="text" id="searchOrigin" placeholder="Filter asal negara..." oninput="debounceSearch()" />
+      <button class="btn btn-secondary" onclick="loadBreeds(1)">Cari</button>
+    </div>
+    <div id="breedGrid" class="breed-grid"><p class="loader">Belum ada data. Jalankan sync terlebih dahulu.</p></div>
+    <p id="noData">Tidak ada breed yang cocok.</p>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+</div>
+
+<script>
+  let currentPage = 1;
+  let searchTimeout = null;
+
+  // Health check
+  async function checkHealth() {
+    try {
+      const res = await fetch('/api/health');
+      const json = await res.json();
+      document.getElementById('statusDot').className = 'status-dot ok';
+      document.getElementById('statusText').textContent = `Server aktif — ${json.env} — ${json.timestamp}`;
+    } catch {
+      document.getElementById('statusDot').className = 'status-dot err';
+      document.getElementById('statusText').textContent = 'Server tidak dapat dijangkau';
+    }
+  }
+
+  // Sync breeds
+  async function runSync() {
+    const btn = document.getElementById('syncBtn');
+    const log = document.getElementById('syncLog');
+    const stats = document.getElementById('syncStats');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Menyinkronkan...';
+    log.style.display = 'block';
+    log.textContent = '⏳ Memulai sinkronisasi...\n';
+    stats.style.display = 'none';
+
+    try {
+      const res = await fetch('/api/breeds/sync', { method: 'POST' });
+      const json = await res.json();
+
+      if (!json.success) {
+        log.textContent += `\n❌ Error: ${json.error}`;
+        return;
+      }
+
+      const s = json.stats;
+      log.textContent += `✅ Sinkronisasi selesai!\n\nFetched  : ${s.fetched}\nInserted : ${s.inserted}\nUpdated  : ${s.updated}\nSkipped  : ${s.skipped}\nFailed   : ${s.failed}`;
+
+      if (s.failedBreeds?.length > 0) {
+        log.textContent += `\n\nFailed breeds:\n${s.failedBreeds.map(b => `  - ${b.id}: ${b.error}`).join('\n')}`;
+      }
+
+      // Tampilkan stat boxes
+      stats.style.display = 'grid';
+      stats.innerHTML = [
+        ['Fetched', s.fetched],
+        ['Inserted', s.inserted],
+        ['Updated', s.updated],
+        ['Skipped', s.skipped],
+        ['Failed', s.failed],
+      ].map(([lbl, val]) => `
+        <div class="stat-box">
+          <div class="val">${val}</div>
+          <div class="lbl">${lbl}</div>
+        </div>
+      `).join('');
+
+      // Refresh daftar breed
+      loadBreeds(1);
+
+    } catch (err) {
+      log.textContent += `\n❌ Error: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Mulai Sync';
+    }
+  }
+
+  // Load quality report
+  async function loadReport() {
+    const log = document.getElementById('syncLog');
+    log.style.display = 'block';
+    log.textContent = '⏳ Memuat quality report...';
+    try {
+      const res = await fetch('/api/breeds/report', { headers: { Accept: 'text/plain' } });
+      log.textContent = await res.text();
+    } catch (err) {
+      log.textContent = `❌ Error: ${err.message}`;
+    }
+  }
+
+  // Load breed list
+  async function loadBreeds(page = 1) {
+    currentPage = page;
+    const name = document.getElementById('searchName').value.trim();
+    const origin = document.getElementById('searchOrigin').value.trim();
+
+    const params = new URLSearchParams({ page, limit: 24 });
+    if (name) params.set('name', name);
+    if (origin) params.set('origin', origin);
+
+    const grid = document.getElementById('breedGrid');
+    grid.innerHTML = '<p class="loader">⏳ Memuat...</p>';
+
+    try {
+      const res = await fetch(`/api/breeds?${params}`);
+      const json = await res.json();
+
+      if (!json.success || json.data.length === 0) {
+        grid.innerHTML = '';
+        document.getElementById('noData').style.display = 'block';
+        document.getElementById('pagination').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('noData').style.display = 'none';
+
+      grid.innerHTML = json.data.map(b => `
+        <div class="breed-card">
+          ${b.image_url
+            ? `<img src="${b.image_url}" alt="${b.name}" loading="lazy" onerror="this.style.display='none'">`
+            : `<div style="height:140px;background:#e9ecef;display:flex;align-items:center;justify-content:center;font-size:2rem">🐱</div>`}
+          <div class="info">
+            <h3>${b.name}</h3>
+            <p>${b.origin || 'Asal tidak diketahui'}</p>
+            ${b.temperament ? `<div class="tag">${b.temperament.split(',').slice(0,2).join(', ')}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      // Pagination
+      renderPagination(json.pagination);
+
+    } catch (err) {
+      grid.innerHTML = `<p style="color:red">Error: ${err.message}</p>`;
+    }
+  }
+
+  function renderPagination({ total, page, limit, totalPages }) {
+    const pag = document.getElementById('pagination');
+    if (totalPages <= 1) { pag.innerHTML = ''; return; }
+
+    let html = `<button onclick="loadBreeds(${page - 1})" ${page <= 1 ? 'disabled' : ''}>‹ Prev</button>`;
+    const start = Math.max(1, page - 2);
+    const end = Math.min(totalPages, page + 2);
+    for (let i = start; i <= end; i++) {
+      html += `<button class="${i === page ? 'active' : ''}" onclick="loadBreeds(${i})">${i}</button>`;
+    }
+    html += `<button onclick="loadBreeds(${page + 1})" ${page >= totalPages ? 'disabled' : ''}>Next ›</button>`;
+    html += `<span style="align-self:center;font-size:0.8rem;color:#888">Total: ${total} breed</span>`;
+    pag.innerHTML = html;
+  }
+
+  function debounceSearch() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => loadBreeds(1), 400);
+  }
+
+  // Init
+  checkHealth();
+  loadBreeds(1);
+</script>
+
+</body>
+</html>

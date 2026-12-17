@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hasil Rekomendasi — Sistem Rekomendasi Ras Kucing</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0faf4;color:#333;min-height:100vh}
+
+    header{background:#2d6a4f;color:white;padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between}
+    header .brand{display:flex;align-items:center;gap:0.75rem}
+    header h1{font-size:1.3rem}
+    header nav a{color:rgba(255,255,255,.85);text-decoration:none;font-size:0.9rem;margin-left:1.2rem}
+    header nav a:hover{color:white}
+
+    .container{max-width:960px;margin:0 auto;padding:2rem 1.5rem}
+
+    /* TOP PICK */
+    .top-section{margin-bottom:2rem}
+    .top-label{font-size:0.8rem;text-transform:uppercase;letter-spacing:.08em;color:#2d6a4f;font-weight:700;margin-bottom:0.75rem}
+
+    .top-card{background:white;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.08);overflow:hidden;display:grid;grid-template-columns:300px 1fr;min-height:320px}
+    @media(max-width:700px){.top-card{grid-template-columns:1fr}}
+
+    .top-card-img{position:relative;background:#e9ecef}
+    .top-card-img img{width:100%;height:100%;object-fit:cover;display:block;min-height:220px}
+    .top-card-img .no-img{display:flex;align-items:center;justify-content:center;height:100%;font-size:5rem;min-height:220px}
+    .score-badge{position:absolute;top:1rem;left:1rem;background:#2d6a4f;color:white;font-size:1.5rem;font-weight:800;padding:0.5rem 1rem;border-radius:10px;line-height:1}
+    .score-badge small{font-size:0.65rem;font-weight:400;display:block;opacity:.85}
+
+    .top-card-body{padding:1.8rem}
+    .top-card-body h2{font-size:1.8rem;color:#1b4332;margin-bottom:0.25rem}
+    .top-card-body .origin{color:#6c757d;font-size:0.9rem;margin-bottom:1rem}
+
+    .explanation{background:#f0faf4;border-left:4px solid #2d6a4f;padding:0.9rem 1.1rem;border-radius:0 8px 8px 0;margin-bottom:1.2rem;font-size:0.9rem;line-height:1.6;color:#444}
+
+    .factors-title{font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#1b4332;margin-bottom:0.6rem}
+    .factors-list{display:flex;flex-direction:column;gap:0.35rem}
+    .factor{font-size:0.88rem;color:#444}
+    .factor.good{color:#1b4332}
+    .factor.ok{color:#856404}
+
+    .top-card-body .traits{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:1rem}
+    .trait-chip{background:#d8f3dc;color:#1b4332;border-radius:20px;padding:0.25rem 0.7rem;font-size:0.78rem}
+    .trait-chip.neutral{background:#e9ecef;color:#555}
+
+    .btn-detail{display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.3rem;background:#2d6a4f;color:white;border:none;border-radius:8px;cursor:pointer;font-size:0.9rem;font-weight:600;margin-top:1.2rem;text-decoration:none;transition:background .2s}
+    .btn-detail:hover{background:#1b4332}
+
+    /* ALTERNATIVES */
+    .section-title{font-size:1.1rem;font-weight:700;color:#1b4332;margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:2px solid #b7e4c7}
+    .alt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-bottom:2rem}
+
+    .alt-card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s;cursor:pointer}
+    .alt-card:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.1)}
+    .alt-card-img{height:150px;background:#e9ecef;position:relative}
+    .alt-card-img img{width:100%;height:100%;object-fit:cover}
+    .alt-card-img .no-img{display:flex;align-items:center;justify-content:center;height:100%;font-size:3rem}
+    .alt-score{position:absolute;bottom:0.5rem;right:0.5rem;background:rgba(27,67,50,.85);color:white;font-weight:700;font-size:1rem;padding:0.3rem 0.65rem;border-radius:8px}
+
+    .alt-card-body{padding:1rem}
+    .alt-card-body h3{font-size:1rem;color:#1b4332;margin-bottom:0.25rem}
+    .alt-card-body .alt-origin{font-size:0.78rem;color:#6c757d;margin-bottom:0.6rem}
+    .alt-stats{display:grid;grid-template-columns:1fr 1fr;gap:0.3rem}
+    .alt-stat{font-size:0.75rem;color:#555}
+    .alt-stat strong{color:#1b4332}
+    .score-bar{height:4px;background:#e9ecef;border-radius:2px;margin-top:0.75rem;overflow:hidden}
+    .score-bar-fill{height:100%;background:linear-gradient(90deg,#74c69d,#2d6a4f);border-radius:2px;transition:width .5s}
+
+    .btn-try-again{display:inline-flex;align-items:center;gap:0.5rem;padding:0.65rem 1.4rem;background:white;color:#2d6a4f;border:2px solid #2d6a4f;border-radius:8px;cursor:pointer;font-size:0.9rem;font-weight:600;text-decoration:none;transition:all .2s;margin-top:0.5rem}
+    .btn-try-again:hover{background:#f0faf4}
+
+    /* MODAL DETAIL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;overflow-y:auto;padding:2rem 1rem}
+    .modal-overlay.open{display:flex;align-items:flex-start;justify-content:center}
+    .modal{background:white;border-radius:16px;max-width:680px;width:100%;margin:auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+    .modal-header{position:relative}
+    .modal-header img{width:100%;height:240px;object-fit:cover}
+    .modal-header .no-img{height:240px;background:#e9ecef;display:flex;align-items:center;justify-content:center;font-size:5rem}
+    .modal-close{position:absolute;top:1rem;right:1rem;background:rgba(0,0,0,.5);color:white;border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center}
+    .modal-body{padding:1.5rem}
+    .modal-body h2{font-size:1.5rem;color:#1b4332;margin-bottom:0.25rem}
+    .modal-body .modal-origin{color:#6c757d;font-size:0.88rem;margin-bottom:1rem}
+    .modal-desc{font-size:0.9rem;line-height:1.7;color:#444;margin-bottom:1.2rem}
+    .modal-stats{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem}
+    .modal-stat{background:#f8f9fa;border-radius:8px;padding:0.7rem 0.9rem}
+    .modal-stat .ms-label{font-size:0.72rem;text-transform:uppercase;letter-spacing:.04em;color:#6c757d;margin-bottom:0.2rem}
+    .modal-stat .ms-val{font-size:1.1rem;font-weight:700;color:#1b4332}
+    .modal-stat .ms-bar{display:flex;gap:3px;margin-top:0.35rem}
+    .ms-dot{width:10px;height:10px;border-radius:50%;background:#dee2e6}
+    .ms-dot.filled{background:#2d6a4f}
+    .modal-tags{display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1rem}
+    .modal-tag{background:#d8f3dc;color:#1b4332;border-radius:20px;padding:0.25rem 0.7rem;font-size:0.78rem}
+
+    /* NO DATA */
+    .no-result{text-align:center;padding:4rem 2rem;color:#6c757d}
+    .no-result h2{font-size:1.5rem;margin-bottom:1rem}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span style="font-size:1.8rem">🐱</span>
+    <div><h1>Sistem Rekomendasi Ras Kucing</h1></div>
+  </div>
+  <nav>
+    <a href="/">Beranda</a>
+    <a href="/recommend.html">Rekomendasi</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- Loading -->
+  <div id="loadingState" style="text-align:center;padding:4rem;color:#6c757d">
+    <div style="font-size:3rem;margin-bottom:1rem">⏳</div>
+    <p>Memuat hasil rekomendasi...</p>
+  </div>
+
+  <!-- No Data -->
+  <div id="noDataState" class="no-result" style="display:none">
+    <div style="font-size:4rem;margin-bottom:1rem">😿</div>
+    <h2>Tidak ada hasil rekomendasi</h2>
+    <p style="margin-bottom:1.5rem">Silakan isi form preferensi terlebih dahulu.</p>
+    <a href="/recommend.html" class="btn-detail">← Kembali ke Form</a>
+  </div>
+
+  <!-- Results -->
+  <div id="resultsState" style="display:none">
+
+    <!-- Top Pick -->
+    <div class="top-section">
+      <div class="top-label">🏆 Rekomendasi Utama</div>
+      <div class="top-card" id="topCard"></div>
+    </div>
+
+    <!-- Alternatif -->
+    <div id="altSection">
+      <div class="section-title">🐾 Alternatif untuk Anda</div>
+      <div class="alt-grid" id="altGrid"></div>
+    </div>
+
+    <!-- Info footer -->
+    <div style="background:white;border-radius:12px;padding:1.2rem 1.5rem;font-size:0.85rem;color:#6c757d;display:flex;justify-content:space-between;align-items:center;flex-wrap:gap:0.5rem">
+      <span id="infoText"></span>
+      <a href="/recommend.html" class="btn-try-again">🔄 Coba Preferensi Lain</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal Detail -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+  let allResults = [];
+
+  function init() {
+    const raw = sessionStorage.getItem('recommendResult');
+    if (!raw) {
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('noDataState').style.display = 'block';
+      return;
+    }
+
+    try {
+      const data = JSON.parse(raw);
+      allResults = data.results || [];
+      if (allResults.length === 0) throw new Error('Kosong');
+      renderResults(data);
+    } catch {
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('noDataState').style.display = 'block';
+    }
+  }
+
+  function renderResults(data) {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('resultsState').style.display = 'block';
+
+    const [top, ...alts] = allResults;
+    renderTopCard(top);
+    renderAltGrid(alts);
+
+    const info = [];
+    info.push(`${data.total_breeds_evaluated || '?'} breed dievaluasi`);
+    if (data.gemini_used) info.push('✨ Penjelasan oleh Gemini AI');
+    document.getElementById('infoText').textContent = info.join(' · ');
+  }
+
+  function renderTopCard(b) {
+    const traits = (b.temperament || '').split(',').map(t => t.trim()).filter(Boolean);
+    const imgHtml = b.image_url
+      ? `<img src="${b.image_url}" alt="${b.name}" onerror="this.parentElement.innerHTML='<div class=no-img>🐱</div>'">`
+      : `<div class="no-img">🐱</div>`;
+
+    const factors = (b.matching_factors || []).map(f => {
+      const isGood = f.startsWith('✓');
+      return `<div class="factor ${isGood ? 'good' : 'ok'}">${f}</div>`;
+    }).join('');
+
+    document.getElementById('topCard').innerHTML = `
+      <div class="top-card-img">
+        ${imgHtml}
+        <div class="score-badge">${b.score_percent}%<small>cocok</small></div>
+      </div>
+      <div class="top-card-body">
+        <h2>${b.name}</h2>
+        <div class="origin">📍 ${b.origin || 'Asal tidak diketahui'} · ${b.breed_group || ''} · Umur ${b.life_span || '?'} tahun</div>
+        <div class="explanation">${b.explanation || 'Breed ini sesuai dengan profil preferensi Anda.'}</div>
+        ${factors ? `<div class="factors-title">Faktor kecocokan utama:</div><div class="factors-list">${factors}</div>` : ''}
+        <div class="traits">
+          ${traits.slice(0,5).map(t => `<span class="trait-chip">${t}</span>`).join('')}
+          ${b.weight_min ? `<span class="trait-chip neutral">⚖️ ${b.weight_min}–${b.weight_max} kg</span>` : ''}
+        </div>
+        <button class="btn-detail" onclick="showDetail('${b.breed_id}')">📋 Lihat Detail Lengkap</button>
+      </div>
+    `;
+  }
+
+  function renderAltGrid(alts) {
+    if (alts.length === 0) {
+      document.getElementById('altSection').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('altGrid').innerHTML = alts.map(b => {
+      const traits = (b.temperament || '').split(',').slice(0,3).map(t=>t.trim()).join(', ');
+      const imgHtml = b.image_url
+        ? `<img src="${b.image_url}" alt="${b.name}" onerror="this.parentElement.innerHTML='<div class=no-img>🐱</div>'">`
+        : `<div class="no-img">🐱</div>`;
+
+      const scoreStr = b.score_percent + '%';
+      return `
+        <div class="alt-card" onclick="showDetail('${b.breed_id}')">
+          <div class="alt-card-img">
+            ${imgHtml}
+            <div class="alt-score">${scoreStr}</div>
+          </div>
+          <div class="alt-card-body">
+            <h3>${b.name}</h3>
+            <div class="alt-origin">📍 ${b.origin || '—'} · ${b.scores?.size_category || ''}</div>
+            <div class="alt-stats">
+              <div class="alt-stat">Grooming: <strong>${'⭐'.repeat(b.scores?.grooming||3)}</strong></div>
+              <div class="alt-stat">Afeksi: <strong>${'⭐'.repeat(b.scores?.affection||3)}</strong></div>
+              <div class="alt-stat">Energi: <strong>${'⭐'.repeat(b.scores?.energy||3)}</strong></div>
+              <div class="alt-stat">Sosial: <strong>${'⭐'.repeat(b.scores?.social||3)}</strong></div>
+            </div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:${b.score_percent}%"></div></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function showDetail(breedId) {
+    const modal = document.getElementById('modalContent');
+    modal.innerHTML = '<div style="padding:3rem;text-align:center;color:#888">⏳ Memuat...</div>';
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    // Coba ambil dari hasil yang sudah ada dulu
+    const cached = allResults.find(b => b.breed_id === breedId);
+
+    try {
+      const res = await fetch(`/api/recommend/breeds/${breedId}`);
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error);
+      renderModal(json.data, cached);
+    } catch {
+      if (cached) renderModal(cached, cached);
+      else modal.innerHTML = '<div style="padding:3rem;text-align:center;color:red">Gagal memuat detail.</div>';
+    }
+  }
+
+  function renderModal(b, cached) {
+    const scores = cached?.scores || {};
+    const imgHtml = b.image_url
+      ? `<img src="${b.image_url}" alt="${b.name}" onerror="this.style.display='none'">`
+      : `<div class="no-img">🐱</div>`;
+
+    const tags = (b.temperament || '').split(',').map(t => `<span class="modal-tag">${t.trim()}</span>`).join('');
+
+    function dotBar(val, max=5) {
+      const n = parseInt(val) || 0;
+      return Array.from({length:max}, (_,i) => `<div class="ms-dot ${i<n?'filled':''}"></div>`).join('');
+    }
+
+    const stats = [
+      ['Energi', scores.energy || b.energy || '—'],
+      ['Afeksi', scores.affection || b.affection || '—'],
+      ['Grooming', scores.grooming || b.grooming || '—'],
+      ['Rontok Bulu', scores.shedding || b.shedding || '—'],
+      ['Sosial', scores.social || b.social || '—'],
+      ['Vokalisasi', scores.vocalisation || b.vocalisation || '—'],
+      ['Kecerdasan', scores.intelligence || b.intelligence || '—'],
+      ['Adaptabilitas', scores.adaptability || b.adaptability || '—'],
+      ['Cocok Anak', scores.child_friendly || b.child_friendly || '—'],
+      ['Cocok Anjing', scores.dog_friendly || b.dog_friendly || '—'],
+    ].map(([label, val]) => `
+      <div class="modal-stat">
+        <div class="ms-label">${label}</div>
+        <div class="ms-val">${typeof val === 'number' ? '⭐'.repeat(val) + ` (${val}/5)` : val}</div>
+        ${typeof val === 'number' ? `<div class="ms-bar">${dotBar(val)}</div>` : ''}
+      </div>
+    `).join('');
+
+    document.getElementById('modalContent').innerHTML = `
+      <div class="modal-header">
+        ${imgHtml}
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <h2>${b.name}</h2>
+        <div class="modal-origin">
+          📍 ${b.origin || '—'} · 
+          ${b.breed_group ? '🐱 ' + b.breed_group + ' · ' : ''}
+          ⏳ ${b.life_span || '?'} tahun · 
+          ⚖️ ${b.weight_metric || '?'} kg
+        </div>
+        ${b.description ? `<div class="modal-desc">${b.description}</div>` : ''}
+        ${tags ? `<div class="modal-tags">${tags}</div>` : ''}
+        <div class="modal-stats">${stats}</div>
+        ${b.history ? `<div style="font-size:0.82rem;color:#555;line-height:1.6;border-top:1px solid #f0f0f0;padding-top:0.75rem">${b.history}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById('modalOverlay')) {
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  init();
+</script>
+
+</body>
+</html>

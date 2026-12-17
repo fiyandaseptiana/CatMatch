@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temukan Ras Kucing Ideal Anda</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0faf4;color:#333;min-height:100vh}
+
+    header{background:#2d6a4f;color:white;padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between}
+    header .brand{display:flex;align-items:center;gap:0.75rem}
+    header h1{font-size:1.3rem}
+    header nav a{color:rgba(255,255,255,.85);text-decoration:none;font-size:0.9rem;margin-left:1.2rem}
+    header nav a:hover{color:white}
+
+    .hero{background:linear-gradient(135deg,#1b4332 0%,#2d6a4f 100%);color:white;text-align:center;padding:3rem 2rem 2.5rem}
+    .hero h2{font-size:1.9rem;margin-bottom:0.6rem}
+    .hero p{opacity:.85;max-width:560px;margin:0 auto;line-height:1.6}
+
+    .container{max-width:820px;margin:0 auto;padding:2rem 1.5rem}
+
+    /* TABS */
+    .tabs{display:flex;background:white;border-radius:12px 12px 0 0;border:1px solid #d1e7dd;border-bottom:none;overflow:hidden}
+    .tab-btn{flex:1;padding:1rem;background:none;border:none;cursor:pointer;font-size:0.95rem;font-weight:600;color:#555;transition:all .2s;border-bottom:3px solid transparent}
+    .tab-btn.active{color:#2d6a4f;border-bottom-color:#2d6a4f;background:#f0faf4}
+    .tab-btn:hover:not(.active){background:#f8f9fa}
+
+    .tab-panel{display:none;background:white;border-radius:0 0 12px 12px;border:1px solid #d1e7dd;padding:2rem}
+    .tab-panel.active{display:block}
+
+    /* FORM */
+    .form-section{margin-bottom:1.8rem}
+    .form-section h3{font-size:0.85rem;text-transform:uppercase;letter-spacing:.05em;color:#1b4332;margin-bottom:1rem;padding-bottom:0.4rem;border-bottom:2px solid #d8f3dc}
+
+    .form-row{margin-bottom:1.2rem}
+    .form-row label{display:block;font-size:0.9rem;font-weight:600;color:#444;margin-bottom:0.5rem}
+    .form-row .hint{font-size:0.78rem;color:#6c757d;margin-top:0.3rem}
+
+    .slider-wrap{display:flex;align-items:center;gap:1rem}
+    .slider-wrap input[type=range]{flex:1;accent-color:#2d6a4f;height:6px}
+    .slider-val{min-width:2rem;text-align:center;font-weight:700;color:#2d6a4f;font-size:1rem}
+
+    .slider-labels{display:flex;justify-content:space-between;font-size:0.72rem;color:#888;margin-top:0.25rem}
+
+    .radio-group{display:flex;gap:0.6rem;flex-wrap:wrap}
+    .radio-group label{cursor:pointer;padding:0.45rem 1rem;border:2px solid #dee2e6;border-radius:20px;font-size:0.85rem;transition:all .15s;user-select:none}
+    .radio-group input{display:none}
+    .radio-group input:checked+span,.radio-group label:has(input:checked){border-color:#2d6a4f;background:#d8f3dc;color:#1b4332;font-weight:600}
+
+    select{padding:0.5rem 0.75rem;border:1.5px solid #ced4da;border-radius:8px;font-size:0.9rem;width:100%;background:white}
+    select:focus{outline:none;border-color:#2d6a4f}
+
+    /* NL INPUT */
+    .nl-area{width:100%;min-height:130px;padding:1rem;border:1.5px solid #ced4da;border-radius:10px;font-size:0.9rem;resize:vertical;font-family:inherit;line-height:1.6}
+    .nl-area:focus{outline:none;border-color:#2d6a4f}
+    .nl-examples{margin-top:0.75rem;font-size:0.8rem;color:#6c757d}
+    .nl-examples strong{color:#2d6a4f}
+
+    .parse-result{display:none;margin-top:1rem;background:#f0faf4;border:1px solid #b7e4c7;border-radius:8px;padding:1rem;font-size:0.85rem}
+    .parse-result h4{color:#1b4332;margin-bottom:0.5rem}
+    .parse-chips{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem}
+    .chip{background:#d8f3dc;color:#1b4332;border-radius:20px;padding:0.2rem 0.65rem;font-size:0.78rem}
+
+    /* BUTTONS */
+    .btn{display:inline-flex;align-items:center;gap:0.4rem;padding:0.65rem 1.5rem;border:none;border-radius:8px;cursor:pointer;font-size:0.95rem;font-weight:600;transition:all .2s}
+    .btn-primary{background:#2d6a4f;color:white}
+    .btn-primary:hover{background:#1b4332;transform:translateY(-1px)}
+    .btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    .btn-secondary{background:#e9ecef;color:#333}
+    .btn-secondary:hover{background:#dee2e6}
+    .btn-outline{background:white;color:#2d6a4f;border:2px solid #2d6a4f}
+    .btn-outline:hover{background:#f0faf4}
+
+    .form-actions{display:flex;gap:1rem;justify-content:flex-end;padding-top:1rem;border-top:1px solid #f0f0f0;margin-top:1rem}
+
+    /* STATUS BANNER */
+    .status-banner{background:white;border:1px solid #dee2e6;border-radius:10px;padding:0.9rem 1.2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem;font-size:0.88rem}
+    .status-dot{width:10px;height:10px;border-radius:50%;background:#adb5bd;flex-shrink:0}
+    .status-dot.ok{background:#40c057}
+    .status-dot.warn{background:#fab005}
+    .status-dot.err{background:#fa5252}
+
+    .error-box{background:#fff5f5;border:1px solid #ffc9c9;border-radius:8px;padding:0.9rem;color:#c0392b;font-size:0.88rem;margin-top:1rem;display:none}
+
+    @media(max-width:600px){
+      .form-actions{flex-direction:column}
+      .btn{width:100%;justify-content:center}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span style="font-size:1.8rem">🐱</span>
+    <div>
+      <h1>Sistem Rekomendasi Ras Kucing</h1>
+    </div>
+  </div>
+  <nav>
+    <a href="/">Beranda</a>
+    <a href="/recommend.html" style="color:white;font-weight:700">Rekomendasi</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h2>Temukan Ras Kucing Ideal Anda 🐾</h2>
+  <p>Jawab beberapa pertanyaan tentang gaya hidup dan preferensi Anda, dan kami akan merekomendasikan ras kucing yang paling sesuai.</p>
+</div>
+
+<div class="container">
+
+  <!-- Status -->
+  <div class="status-banner" id="statusBanner">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Memeriksa sistem...</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('form')">📋 Form Preferensi</button>
+    <button class="tab-btn" onclick="switchTab('nl')" id="nlTabBtn">💬 Ceritakan Kebutuhanmu</button>
+  </div>
+
+  <!-- TAB 1: Form Terstruktur -->
+  <div class="tab-panel active" id="tab-form">
+    <form id="prefForm">
+
+      <!-- Lingkungan & Ukuran -->
+      <div class="form-section">
+        <h3>🏠 Tempat Tinggal & Ukuran</h3>
+
+        <div class="form-row">
+          <label>Lingkungan Tempat Tinggal</label>
+          <select name="living_environment" id="living_environment">
+            <option value="apartment">🏢 Apartemen / Kost / Rumah kecil tanpa halaman</option>
+            <option value="house_small" selected>🏠 Rumah dengan halaman kecil</option>
+            <option value="house_large">🏡 Rumah dengan halaman luas</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label>Ukuran Kucing yang Diinginkan</label>
+          <div class="radio-group">
+            <label><input type="radio" name="preferred_size" value="small"><span>🐱 Kecil (&lt;4kg)</span></label>
+            <label><input type="radio" name="preferred_size" value="medium" checked><span>🐱 Sedang (4-6kg)</span></label>
+            <label><input type="radio" name="preferred_size" value="large"><span>🐱 Besar (&gt;6kg)</span></label>
+            <label><input type="radio" name="preferred_size" value="any"><span>🐱 Tidak ada preferensi</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Perilaku & Karakter -->
+      <div class="form-section">
+        <h3>⚡ Perilaku & Karakter</h3>
+
+        <div class="form-row">
+          <label>Tingkat Aktivitas yang Anda Inginkan</label>
+          <div class="slider-wrap">
+            <input type="range" name="activity_level" min="1" max="5" value="3" oninput="updateSlider(this)">
+            <span class="slider-val">3</span>
+          </div>
+          <div class="slider-labels"><span>😴 Sangat santai</span><span>🏃 Sangat aktif</span></div>
+        </div>
+
+        <div class="form-row">
+          <label>Kebutuhan Kasih Sayang (Afeksi)</label>
+          <div class="slider-wrap">
+            <input type="range" name="affection_preference" min="1" max="5" value="3" oninput="updateSlider(this)">
+            <span class="slider-val">3</span>
+          </div>
+          <div class="slider-labels"><span>🧍 Mandiri</span><span>🤗 Sangat penyayang</span></div>
+        </div>
+
+        <div class="form-row">
+          <label>Kebutuhan Sosial (Interaksi dengan Manusia)</label>
+          <div class="slider-wrap">
+            <input type="range" name="social_preference" min="1" max="5" value="3" oninput="updateSlider(this)">
+            <span class="slider-val">3</span>
+          </div>
+          <div class="slider-labels"><span>🔇 Suka sendiri</span><span>👥 Sangat sosial</span></div>
+        </div>
+
+        <div class="form-row">
+          <label>Toleransi Vokalisasi (Kucing yang suka "meong")</label>
+          <div class="slider-wrap">
+            <input type="range" name="vocalisation_preference" min="1" max="5" value="2" oninput="updateSlider(this)">
+            <span class="slider-val">2</span>
+          </div>
+          <div class="slider-labels"><span>🤫 Ingin yang diam</span><span>🗣️ Tidak masalah bawel</span></div>
+        </div>
+      </div>
+
+      <!-- Perawatan -->
+      <div class="form-section">
+        <h3>✂️ Perawatan & Kebersihan</h3>
+
+        <div class="form-row">
+          <label>Preferensi Grooming (Perawatan Bulu)</label>
+          <div class="slider-wrap">
+            <input type="range" name="grooming_preference" min="1" max="5" value="3" oninput="updateSlider(this)">
+            <span class="slider-val">3</span>
+          </div>
+          <div class="slider-labels"><span>⚡ Minimal (bulu pendek/tipis)</span><span>💅 Suka grooming rutin</span></div>
+        </div>
+
+        <div class="form-row">
+          <label>Toleransi Rontok Bulu</label>
+          <div class="slider-wrap">
+            <input type="range" name="shedding_tolerance" min="1" max="5" value="3" oninput="updateSlider(this)">
+            <span class="slider-val">3</span>
+          </div>
+          <div class="slider-labels"><span>🚫 Tidak mau ada bulu rontok</span><span>✅ Tidak masalah bulu banyak</span></div>
+        </div>
+      </div>
+
+      <!-- Kondisi Khusus (Opsional) -->
+      <div class="form-section">
+        <h3>👶 Kondisi Khusus (Opsional)</h3>
+
+        <div class="form-row">
+          <label>Kecocokan dengan Anak-anak</label>
+          <div class="slider-wrap">
+            <input type="range" name="child_friendly_requirement" min="1" max="5" value="1" oninput="updateSlider(this)">
+            <span class="slider-val">1</span>
+          </div>
+          <div class="slider-labels"><span>— Tidak ada anak</span><span>🔴 Wajib cocok dengan anak</span></div>
+        </div>
+
+        <div class="form-row">
+          <label>Kecocokan dengan Anjing</label>
+          <div class="slider-wrap">
+            <input type="range" name="dog_friendly_requirement" min="1" max="5" value="1" oninput="updateSlider(this)">
+            <span class="slider-val">1</span>
+          </div>
+          <div class="slider-labels"><span>— Tidak ada anjing</span><span>🔴 Wajib cocok dengan anjing</span></div>
+        </div>
+      </div>
+
+      <div id="formError" class="error-box"></div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" onclick="resetForm()">↩ Reset</button>
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          🔍 Cari Rekomendasi
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- TAB 2: Natural Language -->
+  <div class="tab-panel" id="tab-nl">
+    <div style="margin-bottom:1.5rem">
+      <p style="color:#555;line-height:1.6;margin-bottom:1rem">
+        Ceritakan kebutuhan, gaya hidup, dan preferensi Anda dalam bahasa natural. 
+        Sistem kami (didukung Gemini AI) akan memahami dan mengubahnya menjadi preferensi terstruktur.
+      </p>
+
+      <textarea class="nl-area" id="nlText" placeholder="Contoh: Saya tinggal di apartemen dan bekerja dari pagi sampai sore. Saya ingin kucing yang tenang, penyayang, tidak terlalu aktif, dan tidak membutuhkan banyak perawatan bulu..."></textarea>
+
+      <div class="nl-examples">
+        <strong>Contoh:</strong>
+        <a href="#" onclick="fillExample(0);return false" style="color:#2d6a4f;margin-left:0.5rem">Apartemen + santai</a> ·
+        <a href="#" onclick="fillExample(1);return false" style="color:#2d6a4f;margin-left:0.3rem">Rumah aktif + anak</a> ·
+        <a href="#" onclick="fillExample(2);return false" style="color:#2d6a4f;margin-left:0.3rem">Alergi bulu</a>
+      </div>
+    </div>
+
+    <div id="parseResult" class="parse-result">
+      <h4>✅ Preferensi berhasil dipahami:</h4>
+      <div class="parse-chips" id="parseChips"></div>
+      <p style="margin-top:0.75rem;font-size:0.8rem;color:#555">Preferensi di atas akan digunakan untuk mencari rekomendasi. Anda dapat kembali ke form untuk menyesuaikan.</p>
+    </div>
+
+    <div id="nlError" class="error-box"></div>
+
+    <div class="form-actions">
+      <button class="btn btn-outline" id="parseBtn" onclick="parseText()">
+        🤖 Pahami dengan AI
+      </button>
+      <button class="btn btn-primary" id="nlSubmitBtn" onclick="submitNL()" disabled>
+        🔍 Cari Rekomendasi
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let parsedPreferences = null;
+  const NL_EXAMPLES = [
+    'Saya tinggal di apartemen dan bekerja dari pagi sampai sore. Saya ingin kucing yang tenang, penyayang, tidak terlalu aktif, dan tidak butuh grooming yang sering.',
+    'Saya punya rumah besar dengan halaman dan dua anak kecil. Saya ingin kucing yang aktif, suka bermain, sabar dengan anak-anak, dan tidak masalah dengan anjing.',
+    'Saya alergi terhadap bulu kucing yang banyak rontok. Saya ingin kucing yang hampir tidak rontok, bisa tinggal di apartemen, dan tidak terlalu bawel.',
+  ];
+
+  // Init
+  checkStatus();
+
+  async function checkStatus() {
+    try {
+      const res = await fetch('/api/recommend/status');
+      const json = await res.json();
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      const nlBtn = document.getElementById('nlTabBtn');
+
+      if (!json.ready) {
+        dot.className = 'status-dot warn';
+        txt.textContent = `⚠️ Database belum memiliki data. Klik Beranda → Mulai Sync terlebih dahulu.`;
+      } else {
+        dot.className = 'status-dot ok';
+        txt.textContent = `✅ Siap — ${json.breeds_with_scores} breed tersedia. Gemini: ${json.gemini_available ? 'aktif' : 'tidak aktif (form tetap bisa digunakan)'}`;
+        if (!json.gemini_available) {
+          nlBtn.textContent = '💬 Natural Language (Perlu Gemini API Key)';
+          nlBtn.style.opacity = '0.6';
+        }
+      }
+    } catch {
+      document.getElementById('statusDot').className = 'status-dot err';
+      document.getElementById('statusText').textContent = 'Server tidak dapat dijangkau';
+    }
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', ['form','nl'][i]===tab));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+  }
+
+  function updateSlider(el) {
+    el.nextElementSibling.textContent = el.value;
+  }
+
+  function resetForm() {
+    document.getElementById('prefForm').reset();
+    document.querySelectorAll('input[type=range]').forEach(s => {
+      s.nextElementSibling.textContent = s.value;
+    });
+  }
+
+  function fillExample(i) {
+    document.getElementById('nlText').value = NL_EXAMPLES[i];
+    parsedPreferences = null;
+    document.getElementById('parseResult').style.display = 'none';
+    document.getElementById('nlSubmitBtn').disabled = true;
+  }
+
+  async function parseText() {
+    const text = document.getElementById('nlText').value.trim();
+    const errBox = document.getElementById('nlError');
+    errBox.style.display = 'none';
+    if (text.length < 20) {
+      errBox.textContent = 'Deskripsi terlalu pendek. Jelaskan kebutuhan Anda lebih detail.';
+      errBox.style.display = 'block';
+      return;
+    }
+
+    const btn = document.getElementById('parseBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Memproses...';
+
+    try {
+      const res = await fetch('/api/recommend/parse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error);
+
+      parsedPreferences = json.parsed_preferences;
+      showParsedPrefs(parsedPreferences);
+      document.getElementById('nlSubmitBtn').disabled = false;
+    } catch (err) {
+      errBox.textContent = `❌ ${err.message}`;
+      errBox.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🤖 Pahami dengan AI';
+    }
+  }
+
+  function showParsedPrefs(prefs) {
+    const labels = {
+      activity_level: 'Aktivitas', grooming_preference: 'Grooming',
+      affection_preference: 'Afeksi', social_preference: 'Sosial',
+      vocalisation_preference: 'Vokalisasi', shedding_tolerance: 'Toleransi rontok',
+      living_environment: 'Lingkungan', preferred_size: 'Ukuran',
+      child_friendly_requirement: 'Anak-anak', dog_friendly_requirement: 'Anjing',
+    };
+    const chips = Object.entries(prefs)
+      .filter(([k,v]) => !['child_friendly_requirement','dog_friendly_requirement'].includes(k) || v > 1)
+      .map(([k,v]) => `<span class="chip">${labels[k]||k}: <strong>${v}</strong></span>`)
+      .join('');
+    document.getElementById('parseChips').innerHTML = chips;
+    document.getElementById('parseResult').style.display = 'block';
+  }
+
+  // Submit dari form terstruktur
+  document.getElementById('prefForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const prefs = {};
+    ['activity_level','affection_preference','grooming_preference','social_preference',
+     'vocalisation_preference','shedding_tolerance','child_friendly_requirement','dog_friendly_requirement']
+      .forEach(k => prefs[k] = parseInt(fd.get(k)||'3'));
+    prefs.living_environment = fd.get('living_environment') || 'house_small';
+    prefs.preferred_size = fd.get('preferred_size') || 'any';
+    await submitRecommendation(prefs, 'form');
+  });
+
+  async function submitNL() {
+    if (!parsedPreferences) return;
+    await submitRecommendation(parsedPreferences, 'natural_language');
+  }
+
+  async function submitRecommendation(prefs, inputType) {
+    const btn = inputType === 'form'
+      ? document.getElementById('submitBtn')
+      : document.getElementById('nlSubmitBtn');
+    const errBox = document.getElementById(inputType === 'form' ? 'formError' : 'nlError');
+    errBox.style.display = 'none';
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Menganalisis...';
+
+    try {
+      const res = await fetch('/api/recommend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ preferences: prefs, limit: 5, generate_explanation: true, input_type: inputType }),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error || 'Gagal mendapatkan rekomendasi');
+
+      // Simpan hasil ke sessionStorage dan redirect ke result.html
+      sessionStorage.setItem('recommendResult', JSON.stringify(json));
+      window.location.href = '/result.html';
+    } catch (err) {
+      errBox.textContent = `❌ ${err.message}`;
+      errBox.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = inputType === 'form' ? '🔍 Cari Rekomendasi' : '🔍 Cari Rekomendasi';
+    }
+  }
+</script>
+
+</body>
+</html>
